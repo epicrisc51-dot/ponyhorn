@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ponyhorn 🦄 — Pflege dein Pony</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦄</text></svg>">
+</head>
+<body class="day stage-1 mood-happy season-summer weather-sunny theme-meadow" data-mane="auto">
+
+<div id="errBanner" hidden></div>
+
+<!-- ===================== WELT ===================== -->
+<div class="scene" id="scene">
+  <div class="sky"></div>
+  <div class="stars" id="stars"></div>
+  <div class="sun" id="sun"></div>
+  <div class="moon" id="moon"></div>
+
+  <div class="cloud cloud-1"></div>
+  <div class="cloud cloud-2"></div>
+  <div class="cloud cloud-3"></div>
+  <div class="cloud cloud-4 extra-cloud"></div>
+  <div class="cloud cloud-5 extra-cloud"></div>
+
+  <div class="sea" aria-hidden="true"><div class="wave w1"></div><div class="wave w2"></div></div>
+
+  <svg class="hills hills-back" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,220 C240,120 420,180 720,140 C1020,100 1200,190 1440,150 L1440,320 L0,320 Z"/>
+  </svg>
+  <svg class="hills hills-mid" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,260 C300,180 560,240 820,200 C1080,160 1260,240 1440,210 L1440,320 L0,320 Z"/>
+  </svg>
+
+  <div class="meadow">
+    <div class="snowcover"></div>
+    <div class="flower f1"></div><div class="flower f2"></div><div class="flower f3"></div>
+    <div class="flower f4"></div><div class="flower f5"></div><div class="flower f6"></div>
+    <div class="grass g1"></div><div class="grass g2"></div><div class="grass g3"></div>
+    <div class="grass g4"></div><div class="grass g5"></div>
+  </div>
+
+  <div class="theme-deco" id="themeDeco" aria-hidden="true"></div>
+
+  <div class="rain-layer" id="rainLayer" aria-hidden="true"></div>
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+  <div class="fireflies" id="fireflies" aria-hidden="true"></div>
+  <div class="critters" id="critters" aria-hidden="true"></div>
+
+  <div class="rainbow" id="rainbow" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- ===================== PONY ===================== -->
+  <div class="pony-wrap" id="ponyWrap">
+    <div class="thought" id="thought" hidden><span id="thoughtIcon">🍎</span></div>
+    <div class="thought wish-bubble" id="wishBubble" hidden><span id="wishIcon">🍎</span></div>
+    <div class="thought dream-bubble" id="dreamBubble" hidden><span id="dreamIcon">🌈</span></div>
+    <div class="aura" id="aura"></div>
+    <div class="pony-flip" id="ponyFlip">
+    <svg id="ponySvg" viewBox="0 0 440 380" aria-label="Dein Pony">
+      <defs>
+        <linearGradient id="coatGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFF8EC"/><stop offset="1" stop-color="#FFE2C2"/>
+        </linearGradient>
+        <linearGradient id="maneGrad1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#F5C09A"/><stop offset="1" stop-color="#E09A6A"/>
+        </linearGradient>
+        <linearGradient id="maneGrad2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FFA9CC"/><stop offset="1" stop-color="#F26D9E"/>
+        </linearGradient>
+        <linearGradient id="maneGrad3" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FFA9CC"/><stop offset=".5" stop-color="#C9A7F5"/><stop offset="1" stop-color="#8FD8FF"/>
+        </linearGradient>
+        <linearGradient id="maneGrad4" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FF6F91"/><stop offset=".25" stop-color="#FFC24B"/>
+          <stop offset=".5" stop-color="#7ED957"/><stop offset=".75" stop-color="#5CC8FF"/>
+          <stop offset="1" stop-color="#B07CF7"/>
+        </linearGradient>
+        <linearGradient id="maneGrad5" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#B07CF7"/><stop offset=".4" stop-color="#7C9DF7"/>
+          <stop offset=".7" stop-color="#5CC8FF"/><stop offset="1" stop-color="#FFE9A8"/>
+        </linearGradient>
+        <linearGradient id="maneBlau" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#9BD4FF"/><stop offset="1" stop-color="#4B9BE8"/>
+        </linearGradient>
+        <linearGradient id="maneMinze" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#A9F0C9"/><stop offset="1" stop-color="#4BC98E"/>
+        </linearGradient>
+        <linearGradient id="maneLavendel" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#D7BCFA"/><stop offset="1" stop-color="#9A6FE8"/>
+        </linearGradient>
+        <linearGradient id="maneGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#F2B42E"/>
+        </linearGradient>
+        <linearGradient id="maneErdbeer" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FF9AA8"/><stop offset="1" stop-color="#E8455E"/>
+        </linearGradient>
+        <linearGradient id="maneOzean" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7FE8E0"/><stop offset=".5" stop-color="#5CC8FF"/><stop offset="1" stop-color="#7C9DF7"/>
+        </linearGradient>
+        <linearGradient id="hornGrad" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#F5B942"/><stop offset="1" stop-color="#FFE9A8"/>
+        </linearGradient>
+        <linearGradient id="wingGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE9FF"/>
+        </linearGradient>
+      </defs>
+
+      <ellipse class="shadow" cx="210" cy="352" rx="125" ry="16"/>
+
+      <g id="ponyBody">
+        <!-- Flügel hinten (Stufe 5) -->
+        <g class="wing wing-back">
+          <circle cx="150" cy="140" r="30"/><circle cx="120" cy="120" r="26"/>
+          <circle cx="94" cy="100" r="21"/><circle cx="74" cy="80" r="16"/>
+        </g>
+
+        <!-- Schweif -->
+        <g class="tail mane-fill">
+          <circle cx="100" cy="205" r="24"/>
+          <circle cx="84"  cy="236" r="19"/>
+          <circle class="t3" cx="76" cy="266" r="15"/>
+          <circle class="t4" cx="92" cy="290" r="11"/>
+        </g>
+
+        <!-- hintere Beine (dunkler) -->
+        <rect class="leg-far" x="158" y="232" width="24" height="98" rx="11"/>
+        <rect class="leg-far" x="246" y="232" width="24" height="98" rx="11"/>
+        <rect class="hoof-far" x="158" y="316" width="24" height="16" rx="8"/>
+        <rect class="hoof-far" x="246" y="316" width="24" height="16" rx="8"/>
+
+        <!-- Körper -->
+        <ellipse class="coat" cx="200" cy="215" rx="92" ry="62"/>
+
+        <!-- Matschflecken -->
+        <g class="dirt">
+          <ellipse class="d1" cx="170" cy="235" rx="16" ry="10"/>
+          <ellipse class="d2" cx="228" cy="200" rx="13" ry="9"/>
+          <ellipse class="d3" cx="196" cy="256" rx="11" ry="7"/>
+        </g>
+
+        <!-- vordere Beine -->
+        <rect class="leg" x="136" y="242" width="26" height="100" rx="12"/>
+        <rect class="leg" x="262" y="242" width="26" height="100" rx="12"/>
+        <rect class="hoof" x="136" y="328" width="26" height="16" rx="8"/>
+        <rect class="hoof" x="262" y="328" width="26" height="16" rx="8"/>
+
+        <!-- Flanken-Stern (ab Glitzerpony) -->
+        <path class="marking" d="M180,192 l5.5,11 12,1.8 -8.7,8.5 2,12 -10.8,-5.7 -10.8,5.7 2,-12 -8.7,-8.5 12,-1.8 Z"/>
+
+        <!-- Flügel vorn (Stufe 5) -->
+        <g class="wing wing-front">
+          <circle cx="190" cy="150" r="32"/><circle cx="158" cy="128" r="27"/>
+          <circle cx="130" cy="106" r="22"/><circle cx="108" cy="86" r="17"/>
+        </g>
+
+        <!-- Hals -->
+        <ellipse class="coat" cx="268" cy="160" rx="34" ry="54" transform="rotate(24 268 160)"/>
+
+        <!-- Mähne hinten -->
+        <g class="mane mane-fill">
+          <circle cx="260" cy="98"  r="26"/>
+          <circle cx="246" cy="126" r="24"/>
+          <circle class="m3" cx="234" cy="154" r="22"/>
+          <circle class="m4" cx="226" cy="182" r="18"/>
+        </g>
+
+        <!-- Horn (ab Einhorn) -->
+        <g class="horn">
+          <path d="M290,68 L300,6 L310,68 Z" fill="url(#hornGrad)"/>
+          <path d="M293,52 L307,48 M295,36 L305,33 M297,22 L303,20" stroke="#D99A26" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        </g>
+
+        <!-- Ohren -->
+        <path class="coat-d" d="M266,72 Q258,36 280,46 Q290,56 282,74 Z"/>
+        <path class="coat"   d="M292,66 Q292,28 314,44 Q318,58 306,70 Z"/>
+        <path class="ear-in" d="M298,60 Q299,42 309,50 Q311,58 304,63 Z"/>
+
+        <!-- Kopf -->
+        <circle class="coat" cx="300" cy="104" r="42"/>
+        <ellipse class="snout" cx="332" cy="122" rx="27" ry="20"/>
+        <circle class="nostril" cx="341" cy="119" r="3.2"/>
+        <circle class="sick-nose" cx="341" cy="119" r="7"/>
+
+        <!-- Gesicht -->
+        <circle class="blush" cx="304" cy="130" r="7"/>
+        <g class="eye" id="eye">
+          <g id="eyeInner">
+            <circle class="pupil" cx="306" cy="96" r="8"/>
+            <circle class="glint" cx="309" cy="93" r="2.8"/>
+          </g>
+        </g>
+        <path class="eye-closed" d="M297,96 Q306,105 315,96"/>
+        <path class="mouth mouth-happy"   d="M320,133 Q331,144 342,132"/>
+        <path class="mouth mouth-neutral" d="M321,136 L341,135"/>
+        <path class="mouth mouth-sad"     d="M320,140 Q331,130 342,139"/>
+
+        <!-- Stirnlocke -->
+        <g class="forelock mane-fill">
+          <circle cx="280" cy="58" r="19"/>
+          <circle cx="264" cy="76" r="16"/>
+        </g>
+
+        <!-- ===== Zubehör ===== -->
+        <g class="acc acc-hut">
+          <ellipse cx="292" cy="62" rx="46" ry="12" fill="#E8C978"/>
+          <path d="M266,60 Q272,26 292,26 Q314,26 318,60 Z" fill="#F2D896"/>
+          <rect x="268" y="50" width="49" height="8" rx="4" fill="#E8455E"/>
+        </g>
+        <g class="acc acc-schleife">
+          <path d="M258,88 L236,74 Q230,88 236,100 Z" fill="#FF6F91"/>
+          <path d="M258,88 L280,76 Q287,89 279,100 Z" fill="#FF6F91"/>
+          <circle cx="258" cy="88" r="8" fill="#E8455E"/>
+        </g>
+        <g class="acc acc-halstuch">
+          <path d="M242,168 Q270,196 296,172 L288,206 Q268,222 250,204 Z" fill="#5CC8FF"/>
+          <circle cx="258" cy="192" r="3" fill="#fff"/><circle cx="274" cy="198" r="3" fill="#fff"/>
+          <circle cx="266" cy="180" r="3" fill="#fff"/>
+        </g>
+        <g class="acc acc-kranz">
+          <circle cx="264" cy="52" r="7" fill="#FF8FB5"/><circle cx="282" cy="42" r="7" fill="#FFD166"/>
+          <circle cx="300" cy="40" r="7" fill="#B48CF2"/><circle cx="318" cy="46" r="7" fill="#FF8FB5"/>
+          <circle cx="330" cy="58" r="7" fill="#FFD166"/>
+        </g>
+        <g class="acc acc-brille">
+          <path d="M306,96 m0,-14 l4.1,8.3 9.2,1.3 -6.6,6.5 1.6,9.1 -8.3,-4.3 -8.3,4.3 1.6,-9.1 -6.6,-6.5 9.2,-1.3 Z"
+                fill="none" stroke="#F2B42E" stroke-width="4" stroke-linejoin="round"/>
+        </g>
+        <g class="acc acc-krone">
+          <path d="M276,58 L282,34 L292,50 L302,28 L312,50 L322,34 L326,58 Q300,68 276,58 Z" fill="#FFD166" stroke="#E8A926" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="302" cy="44" r="4" fill="#FF6F91"/>
+        </g>
+      </g>
+    </svg>
+    </div>
+  </div>
+
+  <div class="fx" id="fx"></div>
+</div>
+
+<!-- ===================== HUD OBEN ===================== -->
+<header class="hud-top">
+  <div class="name-card">
+    <h1 id="ponyName">Pony</h1>
+    <span class="stage-badge" id="stageBadge">Fohlen</span>
+  </div>
+  <div class="magic-card" title="Magie — pflege dein Pony gut, um Magie zu sammeln">
+    <span class="magic-star">✦</span>
+    <div class="magic-track"><div class="magic-fill" id="magicFill"></div></div>
+    <span class="magic-label" id="magicLabel">0 / 120</span>
+  </div>
+  <div class="wallet-card">
+    <span class="wallet-row">🪙 <b id="coinLabel">0</b></span>
+    <span class="wallet-row heart-row" title="Freundschaft">💗 <b id="heartLabel">1</b></span>
+  </div>
+  <div class="corner-btns">
+    <button class="icon-btn" id="giftBtn" aria-label="Tägliches Geschenk">🎁<span class="dot" id="giftDot" hidden></span></button>
+    <button class="icon-btn" id="photoBtn" aria-label="Foto machen">📷</button>
+    <button class="icon-btn" id="menuBtn" aria-label="Menü öffnen">📖<span class="dot" id="menuDot" hidden></span></button>
+  </div>
+</header>
+
+<div class="status-line"><span id="statusText">…</span></div>
+
+<!-- ===================== HUD UNTEN ===================== -->
+<footer class="hud-bottom">
+  <div class="stats">
+    <div class="stat" id="stat-food"><span class="stat-icon">🍎</span><div class="bar"><div class="bar-fill fill-food"></div></div><span class="stat-name">Futter</span></div>
+    <div class="stat" id="stat-clean"><span class="stat-icon">🫧</span><div class="bar"><div class="bar-fill fill-clean"></div></div><span class="stat-name">Pflege</span></div>
+    <div class="stat" id="stat-fun"><span class="stat-icon">💖</span><div class="bar"><div class="bar-fill fill-fun"></div></div><span class="stat-name">Freude</span></div>
+    <div class="stat" id="stat-energy"><span class="stat-icon">⚡</span><div class="bar"><div class="bar-fill fill-energy"></div></div><span class="stat-name">Energie</span></div>
+    <div class="stat" id="stat-love"><span class="stat-icon">❤️</span><div class="bar"><div class="bar-fill fill-love"></div></div><span class="stat-name">Liebe</span></div>
+  </div>
+
+  <div class="actions">
+    <button class="action" id="btnFeed"><span class="action-bubble">🥕<span class="dot" hidden></span></span><span class="action-label">Füttern</span></button>
+    <button class="action" id="btnClean"><span class="action-bubble">🧽<span class="dot" hidden></span></span><span class="action-label">Putzen</span></button>
+    <button class="action" id="btnPlay"><span class="action-bubble">⚽<span class="dot" hidden></span></span><span class="action-label">Spielen</span></button>
+    <button class="action" id="btnSleep"><span class="action-bubble">🌙<span class="dot" hidden></span></span><span class="action-label" id="sleepLabel">Schlafen</span></button>
+    <button class="action" id="btnSpell" hidden><span class="action-bubble spell-bubble">🪄</span><span class="action-label">Zaubern</span></button>
+  </div>
+</footer>
+
+<!-- Futter-Menü -->
+<div class="popover" id="feedMenu" hidden>
+  <button class="food-item" data-food="apple"><span>🍎</span>Apfel</button>
+  <button class="food-item" data-food="carrot"><span>🥕</span>Karotte</button>
+  <button class="food-item" data-food="hay"><span>🌾</span>Heu</button>
+  <button class="food-item" data-food="sugar"><span>🍬</span>Zuckerwürfel</button>
+  <button class="food-item" data-food="cake"><span>🧁</span>Küchlein</button>
+  <button class="food-item" data-food="tea"><span>🍵</span>Kräutertee</button>
+</div>
+
+<!-- Schrubb-Hinweis -->
+<div class="scrub-hint" id="scrubHint" hidden>🧽 Wische über dein Pony, bis es sauber ist!</div>
+
+<!-- ===================== SPIELPLATZ (Minispiele) ===================== -->
+<div class="game-overlay" id="gameOverlay" hidden>
+  <div class="game-hub" id="gameHub">
+    <h2>🎪 Spielplatz</h2>
+    <p class="hub-sub">Such dir ein Spiel aus — dein Pony spielt mit!</p>
+    <div class="hub-grid">
+      <button class="hub-card" data-game="carrots"><span class="hub-emoji">🥕</span><b>Möhren-Regen</b><small>Fang die Möhren mit dem Körbchen!</small><em id="hs-carrots">Rekord: –</em></button>
+      <button class="hub-card" data-game="bubbles"><span class="hub-emoji">🫧</span><b>Seifenblasen</b><small>Zerplatze so viele Blasen wie möglich!</small><em id="hs-bubbles">Rekord: –</em></button>
+      <button class="hub-card" data-game="run"><span class="hub-emoji">🐎</span><b>Hüpf-Lauf</b><small>Spring über die Baumstämme!</small><em id="hs-run">Rekord: –</em></button>
+      <button class="hub-card" data-game="memory"><span class="hub-emoji">🧠</span><b>Paar-Finder</b><small>Finde alle Paare!</small><em id="hs-memory">Rekord: –</em></button>
+      <button class="hub-card" data-game="stars"><span class="hub-emoji">🌠</span><b>Sternschnuppen</b><small>Tippe die Sternschnuppen an!</small><em id="hs-stars">Rekord: –</em></button>
+      <button class="hub-card" data-game="romp"><span class="hub-emoji">🎉</span><b>Einfach toben</b><small>Kurz zusammen herumtollen.</small><em>&nbsp;</em></button>
+    </div>
+    <button class="primary ghost" id="hubClose">Zurück zur Wiese</button>
+  </div>
+
+  <div class="game-stage" id="gameStage" hidden>
+    <div class="game-hud">
+      <span class="game-score">⭐ <b id="gameScore">0</b></span>
+      <span class="game-title" id="gameTitle"></span>
+      <span class="game-time">⏱ <b id="gameTime">30</b></span>
+    </div>
+    <div class="game-area" id="gameArea"></div>
+    <div class="game-countdown" id="gameCountdown" hidden>3</div>
+  </div>
+
+  <div class="game-end" id="gameEnd" hidden>
+    <div class="modal">
+      <div class="modal-emoji" id="endEmoji">🎉</div>
+      <h2 id="endTitle">Super gespielt!</h2>
+      <p id="endText"></p>
+      <div class="end-btns">
+        <button class="primary" id="endAgain">Nochmal!</button>
+        <button class="primary ghost" id="endDone">Fertig</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MENÜ-PANEL ===================== -->
+<div class="modal-backdrop panel-backdrop" id="panel" hidden>
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="panelTitle">Menü</h2>
+      <button class="icon-btn" id="panelClose" aria-label="Schließen">✖</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="shop">🛍️<span>Shop</span></button>
+      <button class="tab" data-tab="quests">📋<span>Aufgaben</span><span class="dot" id="questDot" hidden></span></button>
+      <button class="tab" data-tab="badges">🏆<span>Erfolge</span></button>
+      <button class="tab" data-tab="stickers">🌟<span>Sticker</span></button>
+      <button class="tab" data-tab="diary">📔<span>Tagebuch</span></button>
+      <button class="tab" data-tab="statsp">📊<span>Zahlen</span></button>
+      <button class="tab" data-tab="help">🧸<span>Fibel</span></button>
+      <button class="tab" data-tab="settings">⚙️<span>Mehr</span></button>
+    </nav>
+    <div class="panel-body" id="panelBody"></div>
+  </div>
+</div>
+
+<!-- ===================== MODALE ===================== -->
+<div class="modal-backdrop" id="nameModal" hidden>
+  <div class="modal">
+    <div class="modal-emoji">🐴</div>
+    <h2>Ein Fohlen ist da!</h2>
+    <p>Gib ihm einen Namen und kümmere dich gut um es.<br>Wer weiß, was eines Tages daraus wird&nbsp;…&nbsp;✨</p>
+    <input type="text" id="nameInput" maxlength="16" placeholder="z.&nbsp;B. Keks" autocomplete="off">
+    <button class="primary" id="nameConfirm">Los geht's!</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="evolveModal" hidden>
+  <div class="modal evolve">
+    <div class="modal-emoji" id="evolveEmoji">✨</div>
+    <h2 id="evolveTitle">Verwandlung!</h2>
+    <p id="evolveText"></p>
+    <button class="primary" id="evolveConfirm">Wow!</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="infoModal" hidden>
+  <div class="modal">
+    <div class="modal-emoji" id="infoEmoji">🎁</div>
+    <h2 id="infoTitle"></h2>
+    <p id="infoText"></p>
+    <button class="primary" id="infoConfirm">Okay!</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/pony.js"></script>
+<script src="js/meta.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/games.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

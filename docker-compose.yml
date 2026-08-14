@@ -1,0 +1,7 @@
+services:
+  ponyhorn:
+    build: .
+    container_name: ponyhorn
+    ports:
+      - "8090:80"
+    restart: unless-stopped

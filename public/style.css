@@ -1,0 +1,511 @@
+/* ============================================================
+   PONYHORN v5 — Welt, Pony, HUD
+   ============================================================ */
+:root {
+  --ink: #3e3355;
+  --ink-soft: #6b5d8a;
+  --card: rgba(255, 255, 255, 0.72);
+  --magic: #8b5cf6;
+  --gold: #ffc24b;
+  --food: #ff8a5c;
+  --clean: #5cc8ff;
+  --fun: #ff6fa5;
+  --energy: #ffc24b;
+  --love: #f4506e;
+  --radius: 22px;
+  --shadow: 0 10px 30px rgba(62, 51, 85, 0.18);
+  font-size: clamp(14px, 1.6vmin + 8px, 18px);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+h1, h2, h3, .stage-badge, .action-label, .magic-label, .tab, .primary, .hub-card b {
+  font-family: "Baloo 2", "Nunito", system-ui, sans-serif;
+}
+
+#errBanner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  background: #d33; color: #fff; font-size: 12px; padding: 4px 8px;
+  font-family: monospace; white-space: pre-wrap;
+}
+
+/* ============================================================
+   HIMMEL — Tagesphasen (echte Uhrzeit) + Themes
+   ============================================================ */
+.scene { position: fixed; inset: 0; overflow: hidden; }
+
+.sky {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #a8e4ef 0%, #cdeee2 45%, #fff1ce 78%, #ffe6b8 100%);
+  transition: background 2s ease, filter 2s ease;
+}
+body.phase-morning .sky { background: linear-gradient(180deg, #ffd9c9 0%, #ffe6c9 40%, #ffeeb8 75%, #fff3cd 100%); }
+body.phase-evening .sky { background: linear-gradient(180deg, #7c6bb8 0%, #d98ba8 45%, #ffb37c 80%, #ffd08a 100%); }
+body.night .sky, body.phase-night .sky { background: linear-gradient(180deg, #191d3f 0%, #2a2f63 55%, #4a3f7d 100%); }
+body.theme-clouds .sky { background: linear-gradient(180deg, #b8a7f0 0%, #d7c1f5 45%, #ffd9ec 80%, #ffe9f4 100%); }
+body.theme-clouds.night .sky, body.theme-clouds.phase-night .sky { background: linear-gradient(180deg, #191d3f 0%, #2a2f63 55%, #4a3f7d 100%); }
+body.weather-cloudy .sky { filter: saturate(0.75) brightness(0.94); }
+body.weather-rain .sky { filter: saturate(0.6) brightness(0.8); }
+
+.sun, .moon { position: absolute; border-radius: 50%; transition: transform 1.6s ease, opacity 1.6s ease; }
+.sun {
+  width: 22vmin; height: 22vmin; right: 12%; top: 12%;
+  background: radial-gradient(circle at 40% 35%, #fff3c9, #ffd98a 65%, #ffc95e);
+  box-shadow: 0 0 80px 30px rgba(255, 217, 138, 0.55);
+}
+.moon {
+  width: 14vmin; height: 14vmin; right: 16%; top: 12%;
+  background: radial-gradient(circle at 40% 35%, #fffbee, #ffeec4);
+  box-shadow: 0 0 60px 20px rgba(255, 240, 200, 0.35);
+  opacity: 0; transform: translateY(-40px);
+}
+body.night .sun, body.phase-night .sun { opacity: 0; transform: translateY(60px); }
+body.night .moon, body.phase-night .moon { opacity: 1; transform: translateY(0); }
+
+.stars { position: absolute; inset: 0 0 30% 0; opacity: 0; transition: opacity 1.6s ease; }
+body.night .stars, body.phase-night .stars, body.theme-clouds .stars { opacity: 1; }
+.star { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff; animation: twinkle 3s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+.cloud {
+  position: absolute; background: rgba(255, 255, 255, 0.9); border-radius: 999px;
+  animation: drift linear infinite; transition: background 1.6s ease;
+}
+body.night .cloud, body.phase-night .cloud { background: rgba(200, 205, 240, 0.25); }
+.cloud::before, .cloud::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
+.cloud-1 { width: 18vmin; height: 5.5vmin; top: 14%; animation-duration: 85s; }
+.cloud-2 { width: 13vmin; height: 4.4vmin; top: 27%; animation-duration: 65s; animation-delay: -30s; }
+.cloud-3 { width: 22vmin; height: 6vmin;   top: 7%;  animation-duration: 110s; animation-delay: -70s; }
+.cloud-4 { width: 26vmin; height: 7vmin;   top: 20%; animation-duration: 95s; animation-delay: -15s; }
+.cloud-5 { width: 16vmin; height: 5vmin;   top: 34%; animation-duration: 75s; animation-delay: -50s; }
+.cloud::before { width: 55%; height: 160%; left: 14%; bottom: 18%; }
+.cloud::after  { width: 40%; height: 120%; right: 12%; bottom: 25%; }
+.extra-cloud { display: none; }
+body.weather-cloudy .extra-cloud, body.weather-rain .extra-cloud { display: block; }
+@keyframes drift { from { transform: translateX(-30vmin); } to { transform: translateX(110vw); } }
+
+/* ============================================================
+   LANDSCHAFT + THEMES (Wiese / Strand / Berge / Wolkenland)
+   ============================================================ */
+.hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 46vh; }
+.hills path { transition: fill 1.6s ease; }
+.hills-back path { fill: #bfe8c0; }
+.hills-mid  path { fill: #8fd6a0; }
+body.night .hills-back path, body.phase-night .hills-back path { fill: #2e3a63; }
+body.night .hills-mid path,  body.phase-night .hills-mid path  { fill: #26355a; }
+
+body.theme-beach .hills-back path { fill: #ffe9b8; }
+body.theme-beach .hills-mid path  { fill: #f7d999; }
+body.theme-mountain .hills-back path { fill: #9db8c9; }
+body.theme-mountain .hills-mid path  { fill: #7a9e8f; }
+body.theme-clouds .hills-back path { fill: #e0cff7; }
+body.theme-clouds .hills-mid path  { fill: #cdb5f2; }
+
+.meadow {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 26vh;
+  background: linear-gradient(180deg, #63c481, #3fa968);
+  transition: filter 1.6s ease, background 1.6s ease;
+}
+body.night .meadow, body.phase-night .meadow { filter: brightness(0.42) saturate(0.6) hue-rotate(-15deg); }
+body.theme-beach .meadow { background: linear-gradient(180deg, #f5dfa3, #e8c878); }
+body.theme-mountain .meadow { background: linear-gradient(180deg, #5aa87a, #3d8a5f); }
+body.theme-clouds .meadow { background: linear-gradient(180deg, #ffffff, #e2d5f7); }
+
+.snowcover {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #ffffff, #dfeaf5);
+  opacity: 0; transition: opacity 2s ease;
+}
+body.season-winter:not(.theme-beach):not(.theme-clouds) .snowcover { opacity: 0.92; }
+
+.flower { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #ff8fb5; box-shadow: 0 -7px 0 -2px #ffd166; z-index: 1; }
+.f1 { left: 8%; bottom: 55%; } .f2 { left: 21%; bottom: 20%; background: #b48cf2; }
+.f3 { left: 66%; bottom: 62%; } .f4 { left: 79%; bottom: 28%; background: #b48cf2; }
+.f5 { left: 90%; bottom: 55%; } .f6 { left: 4%; bottom: 78%; }
+.grass { position: absolute; width: 3px; height: 18px; border-radius: 3px 3px 0 0; background: #2f8f55; transform: rotate(6deg); z-index: 1; }
+.g1 { left: 12%; bottom: 40%; } .g2 { left: 30%; bottom: 65%; transform: rotate(-8deg); }
+.g3 { left: 55%; bottom: 25%; } .g4 { left: 72%; bottom: 48%; transform: rotate(-5deg); }
+.g5 { left: 94%; bottom: 20%; }
+body.theme-beach .flower, body.theme-beach .grass,
+body.theme-clouds .flower, body.theme-clouds .grass,
+body.season-winter .flower { opacity: 0; transition: opacity 1s ease; }
+
+/* Meer (nur Strand-Theme) */
+.sea { position: absolute; left: 0; right: 0; bottom: 24vh; height: 12vh; display: none; overflow: hidden; }
+body.theme-beach .sea { display: block; }
+.wave {
+  position: absolute; left: -10%; right: -10%; height: 100%;
+  background: linear-gradient(180deg, #6fd8e8, #3fb8d4); border-radius: 45% 55% 0 0 / 30px 26px 0 0;
+  animation: wave-slosh 5s ease-in-out infinite alternate;
+}
+.w2 { opacity: 0.55; animation-duration: 7s; animation-delay: -2s; }
+@keyframes wave-slosh { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+
+/* Theme-Deko (Emojis, per JS gesetzt) */
+.theme-deco span { position: absolute; font-size: 7vmin; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15)); }
+
+/* Regenbogen */
+.rainbow {
+  position: absolute; left: 50%; bottom: 18vh; transform: translateX(-50%);
+  width: 76vmin; height: 38vmin; overflow: hidden;
+  opacity: 0; transition: opacity 2s ease; pointer-events: none;
+}
+body.show-rainbow .rainbow { opacity: 0.55; }
+.rainbow span { position: absolute; inset: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; border-style: solid; border-bottom: none; }
+.rainbow span:nth-child(1) { border-width: 2.2vmin; border-color: #ff6f91; }
+.rainbow span:nth-child(2) { inset: 2.2vmin 2.2vmin 0; border-width: 2vmin; border-color: #ffc24b; }
+.rainbow span:nth-child(3) { inset: 4.4vmin 4.4vmin 0; border-width: 1.8vmin; border-color: #7ed957; }
+.rainbow span:nth-child(4) { inset: 6.4vmin 6.4vmin 0; border-width: 1.6vmin; border-color: #5cc8ff; }
+.rainbow span:nth-child(5) { inset: 8.2vmin 8.2vmin 0; border-width: 1.5vmin; border-color: #b07cf7; }
+
+/* ============================================================
+   WETTER
+   ============================================================ */
+.rain-layer, .snow-layer { position: absolute; inset: 0; pointer-events: none; display: none; }
+body.weather-rain .rain-layer { display: block; }
+body.weather-snow .snow-layer { display: block; }
+.drop {
+  position: absolute; top: -20px; width: 3px; height: 16px; border-radius: 3px;
+  background: linear-gradient(180deg, rgba(160, 200, 255, 0.1), rgba(120, 170, 240, 0.75));
+  animation: rain-fall linear infinite;
+}
+@keyframes rain-fall { to { transform: translateY(110vh); } }
+.flake {
+  position: absolute; top: -20px; border-radius: 50%; background: #fff; opacity: 0.9;
+  animation: snow-fall linear infinite;
+}
+@keyframes snow-fall {
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(24px, 55vh); }
+  100% { transform: translate(-12px, 110vh); }
+}
+
+/* Glühwürmchen (Nacht) */
+.fireflies { position: absolute; inset: 40% 0 20% 0; pointer-events: none; opacity: 0; transition: opacity 2s ease; }
+body.night .fireflies, body.phase-night .fireflies { opacity: 1; }
+.firefly {
+  position: absolute; width: 6px; height: 6px; border-radius: 50%;
+  background: #ffe98a; box-shadow: 0 0 12px 4px rgba(255, 233, 138, 0.65);
+  animation: firefly-float 7s ease-in-out infinite alternate, twinkle 2.2s ease-in-out infinite;
+}
+@keyframes firefly-float {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(9vmin, -7vmin); }
+}
+
+/* Tiere & Glücksklee */
+.critters { position: absolute; inset: 0; }
+.critter { position: absolute; font-size: 2.6rem; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.2)); transition: transform 0.15s ease; }
+.critter:hover { transform: scale(1.15); }
+.critter.fly-lr { animation: critter-fly var(--dur, 14s) linear forwards; }
+@keyframes critter-fly {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(25vw, -5vmin); }
+  50%  { transform: translate(50vw, 3vmin); }
+  75%  { transform: translate(75vw, -6vmin); }
+  100% { transform: translate(105vw, 0); }
+}
+.critter.hop { animation: critter-hop 1.1s ease-in-out infinite; }
+@keyframes critter-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-16px); } }
+.critter.clover { animation: clover-glow 1.6s ease-in-out infinite alternate; }
+@keyframes clover-glow {
+  from { filter: drop-shadow(0 0 4px rgba(255, 220, 90, 0.4)); }
+  to   { filter: drop-shadow(0 0 14px rgba(255, 220, 90, 0.95)) brightness(1.1); }
+}
+
+/* ============================================================
+   PONY
+   ============================================================ */
+.pony-wrap {
+  position: absolute; left: 50%; bottom: 9vh;
+  width: min(58vmin, 420px); aspect-ratio: 440 / 380;
+  margin-left: calc(-0.5 * min(58vmin, 420px));
+  cursor: pointer;
+  transition: left 7s ease-in-out;
+}
+.pony-flip { width: 100%; height: 100%; transition: transform 0.6s ease; }
+.pony-wrap.face-left .pony-flip { transform: scaleX(-1); }
+#ponySvg { width: 100%; height: 100%; overflow: visible; }
+
+#ponyBody {
+  transform-origin: 210px 340px;
+  animation: idle-bob 2.6s ease-in-out infinite alternate;
+  transition: transform 0.8s ease;
+}
+body.stage-1 #ponyBody { transform: scale(0.78); }
+body.stage-2 #ponyBody { transform: scale(0.9); }
+@keyframes idle-bob { from { translate: 0 0; } to { translate: 0 -7px; } }
+body.sleeping #ponyBody { animation-duration: 4.5s; }
+body.walking #ponyBody { animation-duration: 0.7s; }
+
+.pony-wrap.jump #ponyBody { animation: jump 0.55s ease; }
+@keyframes jump { 0% { translate: 0 0; } 40% { translate: 0 -46px; } 70% { translate: 0 4px; } 100% { translate: 0 0; } }
+.pony-wrap.nom #ponyBody { animation: nom 0.5s ease 2; }
+@keyframes nom { 0%, 100% { rotate: 0deg; } 50% { rotate: 2.5deg; } }
+.pony-wrap.shiver #ponyBody { animation: shiver 0.4s ease 3; }
+@keyframes shiver { 0%, 100% { translate: 0 0; } 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+
+.shadow { fill: rgba(46, 60, 45, 0.18); }
+.coat { fill: url(#coatGrad); }
+.coat-d { fill: #eed4b4; }
+.leg { fill: #ffedd6; } .leg-far { fill: #ecd2b2; }
+.hoof { fill: #c9906b; } .hoof-far { fill: #b47e5c; }
+.snout { fill: #fff9f0; }
+.nostril { fill: #8a6b5a; }
+.blush { fill: #ffb3c7; opacity: 0.55; }
+.ear-in { fill: #ffc3d4; }
+.pupil { fill: #3b2f4a; }
+.glint { fill: #fff; }
+
+/* Schmutz */
+.dirt ellipse { fill: #a5814f; opacity: 0; transition: opacity 1s ease; }
+body.dirty-1 .dirt .d1 { opacity: 0.55; }
+body.dirty-2 .dirt .d1, body.dirty-2 .dirt .d2 { opacity: 0.6; }
+body.dirty-3 .dirt ellipse { opacity: 0.68; }
+
+/* Schnupfen */
+.sick-nose { fill: #f4506e; opacity: 0; transition: opacity 0.8s ease; }
+body.sick .sick-nose { opacity: 0.85; }
+
+.mouth { fill: none; stroke: #8a6b5a; stroke-width: 3.5; stroke-linecap: round; display: none; }
+body.mood-happy .mouth-happy, body.mood-neutral .mouth-neutral, body.mood-sad .mouth-sad { display: block; }
+
+.eye-closed { fill: none; stroke: #3b2f4a; stroke-width: 3.5; stroke-linecap: round; display: none; }
+body.sleeping .eye { display: none; }
+body.sleeping .eye-closed { display: block; }
+
+.eye { transform-origin: 306px 96px; }
+.eye.blink { animation: blink 0.18s ease; }
+@keyframes blink { 50% { transform: scaleY(0.08); } }
+#eyeInner { transition: transform 0.35s ease; }
+
+/* Mähnenfarbe: Stufe (auto) + Salon-Übersteuerung */
+.mane-fill circle { transition: fill 1s ease; }
+body[data-mane="auto"].stage-1 .mane-fill circle { fill: url(#maneGrad1); }
+body[data-mane="auto"].stage-2 .mane-fill circle { fill: url(#maneGrad2); }
+body[data-mane="auto"].stage-3 .mane-fill circle { fill: url(#maneGrad3); }
+body[data-mane="auto"].stage-4 .mane-fill circle { fill: url(#maneGrad4); }
+body[data-mane="auto"].stage-5 .mane-fill circle { fill: url(#maneGrad5); }
+body[data-mane="blau"] .mane-fill circle     { fill: url(#maneBlau); }
+body[data-mane="minze"] .mane-fill circle    { fill: url(#maneMinze); }
+body[data-mane="lavendel"] .mane-fill circle { fill: url(#maneLavendel); }
+body[data-mane="gold"] .mane-fill circle     { fill: url(#maneGold); }
+body[data-mane="erdbeer"] .mane-fill circle  { fill: url(#maneErdbeer); }
+body[data-mane="ozean"] .mane-fill circle    { fill: url(#maneOzean); }
+
+body.stage-1 .m3, body.stage-1 .m4, body.stage-1 .t3, body.stage-1 .t4 { display: none; }
+
+.marking { fill: var(--gold); opacity: 0; transition: opacity 1s ease; }
+body.stage-3 .marking, body.stage-4 .marking, body.stage-5 .marking { opacity: 0.9; }
+
+.horn { opacity: 0; transform: translateY(14px) scale(0.6); transform-origin: 300px 68px;
+  transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.2, 1.6, 0.4, 1); }
+body.stage-4 .horn, body.stage-5 .horn { opacity: 1; transform: none; }
+
+/* Flügel (Stufe 5) */
+.wing circle { fill: url(#wingGrad); }
+.wing { opacity: 0; transform: scale(0.4); transform-origin: 200px 160px;
+  transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.2, 1.6, 0.4, 1); }
+body.stage-5 .wing { opacity: 1; transform: none; }
+body.stage-5 .wing-front { animation: wing-flap 2.6s ease-in-out infinite alternate; transform-origin: 210px 170px; }
+body.stage-5 .wing-back  { animation: wing-flap 2.6s ease-in-out infinite alternate-reverse; transform-origin: 180px 170px; opacity: 0.75; }
+@keyframes wing-flap { from { rotate: -4deg; } to { rotate: 7deg; } }
+body.stage-5 .pony-wrap.jump .wing-front, body.stage-5 .pony-wrap.jump .wing-back { animation-duration: 0.3s; }
+
+.tail { transform-origin: 108px 198px; animation: swish 3.2s ease-in-out infinite alternate; }
+@keyframes swish { from { rotate: -6deg; } to { rotate: 7deg; } }
+.forelock { transform-origin: 278px 60px; animation: swish 4s ease-in-out infinite alternate-reverse; }
+
+/* Zubehör */
+.acc { display: none; }
+body.acc-hut .acc-hut, body.acc-schleife .acc-schleife, body.acc-halstuch .acc-halstuch,
+body.acc-kranz .acc-kranz, body.acc-brille .acc-brille, body.acc-krone .acc-krone { display: block; }
+body.acc-hut .acc-kranz, body.acc-hut .acc-krone { display: none; } /* Hut verdeckt Kranz/Krone */
+
+/* Aura */
+.aura { position: absolute; inset: 6%; border-radius: 50%; pointer-events: none;
+  opacity: 0; transition: opacity 1.5s ease;
+  background: radial-gradient(circle, rgba(255, 214, 140, 0.35), transparent 65%); }
+body.stage-3 .aura { opacity: 0.6; }
+body.stage-4 .aura, body.stage-5 .aura { opacity: 1;
+  background: radial-gradient(circle, rgba(176, 124, 247, 0.35), rgba(255, 194, 75, 0.18) 50%, transparent 70%);
+  animation: aura-pulse 3s ease-in-out infinite alternate; }
+@keyframes aura-pulse { from { transform: scale(0.96); } to { transform: scale(1.06); } }
+
+/* Gedanken-, Wunsch-, Traumblase */
+.thought {
+  position: absolute; top: -8%; right: 2%; z-index: 3;
+  background: #fff; border-radius: 50%;
+  width: 3.4rem; height: 3.4rem; display: grid; place-items: center;
+  font-size: 1.7rem; box-shadow: var(--shadow);
+  animation: thought-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.thought::after { content: ""; position: absolute; bottom: -10px; left: 14%; width: 12px; height: 12px; background: #fff; border-radius: 50%; }
+@keyframes thought-pop { from { transform: scale(0); } to { transform: scale(1); } }
+.wish-bubble { top: -18%; right: 18%; border: 3px solid var(--fun); animation: thought-pop 0.4s cubic-bezier(0.2,1.6,0.4,1), wish-wiggle 2s ease-in-out 0.5s infinite; }
+.wish-bubble::after { border: 3px solid var(--fun); box-sizing: border-box; }
+@keyframes wish-wiggle { 0%,100% { rotate: 0deg; } 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
+.dream-bubble { top: -14%; right: 10%; opacity: 0.92; }
+
+/* ============================================================
+   PARTIKEL & EFFEKTE
+   ============================================================ */
+.fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.particle { position: absolute; font-size: 1.6rem; animation: float-up var(--dur, 1.8s) ease-out forwards; }
+@keyframes float-up {
+  0%   { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 0; }
+  15%  { opacity: 1; }
+  100% { transform: translate(var(--dx, 0px), var(--dy, -140px)) scale(1.15) rotate(var(--rot, 20deg)); opacity: 0; }
+}
+.fall-particle { position: absolute; top: -30px; animation: gentle-fall var(--dur, 9s) linear forwards; font-size: 1.3rem; }
+@keyframes gentle-fall {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  50%  { transform: translate(5vmin, 50vh) rotate(140deg); }
+  100% { transform: translate(-3vmin, 105vh) rotate(320deg); }
+}
+.burst { position: absolute; font-size: 1.8rem; animation: burst-out 1.1s cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+@keyframes burst-out {
+  0%   { transform: translate(0, 0) scale(0.3); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.3); opacity: 0; }
+}
+.confetto {
+  position: fixed; top: -20px; width: 11px; height: 15px; z-index: 70; pointer-events: none;
+  animation: confetti-fall var(--dur, 2.6s) ease-in forwards;
+}
+@keyframes confetti-fall {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--dx, 0px), 105vh) rotate(var(--rot, 500deg)); opacity: 0.8; }
+}
+.flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 60; }
+.flash.go { animation: flash 1.4s ease-out; }
+@keyframes flash { 0% { opacity: 0; } 18% { opacity: 0.95; } 100% { opacity: 0; } }
+
+/* ============================================================
+   HUD
+   ============================================================ */
+.hud-top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+  display: flex; align-items: flex-start; gap: 0.8rem;
+  padding: max(0.9rem, env(safe-area-inset-top)) 1rem 0;
+}
+.name-card, .magic-card, .corner-btns, .wallet-card {
+  background: var(--card); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.name-card { padding: 0.5rem 1.1rem 0.65rem; cursor: pointer; }
+.name-card h1 { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+.stage-badge {
+  display: inline-block; font-size: 0.72rem; font-weight: 700; color: #fff; background: var(--magic);
+  padding: 0.1rem 0.6rem; border-radius: 999px; letter-spacing: 0.04em;
+}
+body.stage-4 .stage-badge { background: linear-gradient(90deg, #ff6f91, #ffc24b, #7ed957, #5cc8ff, #b07cf7); }
+body.stage-5 .stage-badge { background: linear-gradient(90deg, #b07cf7, #7c9df7, #5cc8ff, #ffe9a8); color: #3e3355; }
+
+.magic-card { flex: 1; max-width: 380px; margin-inline: auto; display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 1rem; }
+.magic-star { color: var(--gold); font-size: 1.2rem; animation: twinkle 2.4s ease-in-out infinite; }
+.magic-track { flex: 1; height: 12px; border-radius: 999px; background: rgba(62, 51, 85, 0.14); overflow: hidden; }
+.magic-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #ff6f91, #ffc24b, #7ed957, #5cc8ff, #b07cf7);
+  background-size: 300% 100%; animation: shimmer 4s linear infinite;
+  transition: width 0.6s ease;
+}
+@keyframes shimmer { from { background-position: 0% 0; } to { background-position: 300% 0; } }
+.magic-label { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+
+.wallet-card { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.4rem 0.9rem; font-size: 0.95rem; }
+.wallet-row { display: flex; align-items: center; gap: 0.35rem; font-weight: 800; }
+.wallet-row b { min-width: 2ch; }
+
+.corner-btns { display: flex; padding: 0.25rem; gap: 0.25rem; }
+.icon-btn {
+  position: relative; width: 2.4rem; height: 2.4rem; border: none; border-radius: 16px;
+  background: transparent; font-size: 1.1rem; cursor: pointer;
+  display: grid; place-items: center; color: var(--ink);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.icon-btn:hover { background: rgba(139, 92, 246, 0.14); transform: scale(1.08); }
+
+.dot {
+  position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; border-radius: 50%;
+  background: #f4506e; border: 2px solid #fff;
+  animation: dot-pulse 1.4s ease-in-out infinite;
+}
+@keyframes dot-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+
+.status-line { position: fixed; top: 5.4rem; left: 0; right: 0; z-index: 15; text-align: center; pointer-events: none; }
+.status-line span {
+  display: inline-block; background: var(--card); backdrop-filter: blur(8px);
+  padding: 0.35rem 1rem; border-radius: 999px; font-size: 0.92rem; font-weight: 700;
+  color: var(--ink-soft); box-shadow: var(--shadow);
+}
+
+/* ============================================================
+   STATS & AKTIONEN
+   ============================================================ */
+.hud-bottom {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: flex; flex-direction: column; align-items: center; gap: 0.7rem;
+  padding: 0 1rem max(1rem, env(safe-area-inset-bottom));
+}
+.stats { display: flex; gap: 0.55rem; flex-wrap: wrap; justify-content: center; }
+.stat {
+  display: flex; align-items: center; gap: 0.45rem;
+  background: var(--card); backdrop-filter: blur(10px);
+  border-radius: 999px; padding: 0.35rem 0.75rem 0.35rem 0.5rem; box-shadow: var(--shadow);
+}
+.stat-icon { font-size: 1.05rem; }
+.stat-name { font-size: 0.72rem; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.03em; }
+.bar { width: 3.3rem; height: 9px; border-radius: 999px; background: rgba(62, 51, 85, 0.14); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; width: 100%; transition: width 0.5s ease, background 0.5s ease; }
+.fill-food { background: var(--food); } .fill-clean { background: var(--clean); }
+.fill-fun { background: var(--fun); } .fill-energy { background: var(--energy); }
+.fill-love { background: var(--love); }
+.stat.low { animation: stat-alarm 1.2s ease-in-out infinite; }
+.stat.low .bar-fill { background: #f4506e; }
+@keyframes stat-alarm { 0%, 100% { transform: none; } 50% { transform: scale(1.06); } }
+
+.actions { display: flex; gap: 0.9rem; }
+.action { border: none; cursor: pointer; background: none; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; font-family: inherit; }
+.action-bubble {
+  position: relative;
+  width: 4.2rem; height: 4.2rem; border-radius: 50%;
+  background: var(--card); backdrop-filter: blur(10px);
+  display: grid; place-items: center; font-size: 1.9rem; box-shadow: var(--shadow);
+  transition: transform 0.18s cubic-bezier(0.2, 1.6, 0.4, 1), box-shadow 0.18s ease;
+}
+.spell-bubble { background: linear-gradient(135deg, rgba(176,124,247,0.85), rgba(139,92,246,0.85)); }
+.action:hover .action-bubble { transform: translateY(-5px) scale(1.07); }
+.action:active .action-bubble { transform: scale(0.92); }
+.action-label { font-size: 0.85rem; font-weight: 700; color: #fff; text-shadow: 0 1px 6px rgba(46, 60, 45, 0.5); }
+body.night .action-label, body.phase-night .action-label { text-shadow: 0 1px 6px rgba(10, 12, 30, 0.8); }
+.action:disabled { opacity: 0.45; pointer-events: none; }
+.action:focus-visible .action-bubble { outline: 3px solid var(--magic); outline-offset: 3px; }
+.icon-btn:focus-visible, .primary:focus-visible, .tab:focus-visible { outline: 3px solid var(--magic); outline-offset: 2px; }
+
+/* ============================================================
+   RESPONSIVE & MOTION
+   ============================================================ */
+@media (max-width: 700px) {
+  .hud-top { flex-wrap: wrap; gap: 0.5rem; }
+  .magic-card { order: 3; flex-basis: 100%; margin: 0; max-width: none; }
+  .status-line { top: auto; bottom: 16.5rem; }
+  .pony-wrap { bottom: 14vh; width: 76vmin; margin-left: -38vmin; }
+  .action-bubble { width: 3.6rem; height: 3.6rem; font-size: 1.6rem; }
+  .stat .stat-name { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud, .tail, .forelock, #ponyBody, .magic-star, .magic-fill, .aura,
+  .stat.low, .wing-front, .wing-back, .wave, .firefly, .dot { animation: none !important; }
+}
